@@ -3,6 +3,7 @@ name: Docs build
 # Runs the Mintlify checks on every pull request and every push to main:
 # `mint validate` (it must build without errors) and `mint broken-links`.
 # The job name "docs-build" is the name to list among the required checks.
+# The job runs on the runner the organisation variable CI_RUNNER names, else on ubuntu-latest.
 
 on:
   pull_request:
@@ -19,7 +20,7 @@ concurrency:
 jobs:
   docs-build:
     name: docs-build
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -27,6 +28,12 @@ jobs:
         with:
           node-version: 22
       # ponytail: mint pinned to the version checked by hand; bump it on purpose.
+      # npx installs the package once into ~/.npm/_npx; the cache keeps that install, so npx skips the download.
+      - name: Cache the mint install
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.npm/_npx
+          key: npx-mint-4.3.49-${{ runner.os }}-${{ runner.arch }}-node22
       - name: mint validate
         run: npx -y mint@4.3.49 validate
       - name: mint broken-links

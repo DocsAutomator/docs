@@ -5,6 +5,75 @@ rss: true
 mode: "center"
 ---
 
+<Update label="November 30, 2026">
+  ## Prefill signing fields from your data
+
+  Text, date and optional checkbox fields in a signing request can now start with a value from your record, for example the company name or the agreed start date. The signer sees the value and confirms it or changes it.
+
+  - The value is taken once, when the signing request is created. Later changes to the record do not change an open request.
+  - A required checkbox is the signer's own agreement, so it always starts empty.
+  - The audit trail records each prefilled value, the final value and whether the signer changed it. The certificate shows one line per signer, for example "Prefilled by the sender: 2, changed by the signer: 1".
+
+  <Frame>
+    <img src="https://files.docsautomator.co/f/pr-assets/client_v3-826/settings-prefill-picker.png" alt="The Configure Fields window with a date field prefilled from the start_date placeholder" />
+  </Frame>
+
+  To set it up, open the **Signing & Acceptance** card of your automation, click **Configure fields** on the signer and choose a value under **Prefill from**. See [Prefill fields from your data](/features/docsautomator-esign#prefill-fields-from-your-data).
+
+  ## Create a template with AI or start blank from New document
+
+  The **New document** window on the Documents page now offers **Create template with AI** and **Start blank**, next to upload, Google Drive, OneDrive and **Browse templates**.
+
+  - **Create template with AI** opens the AI template generator. After **Save & Continue**, the send page opens with your new template.
+  - **Start blank** makes an empty Word template and opens the send page with it at once.
+  - Neither choice creates an automation. The template is saved in My Templates.
+
+  <Frame>
+    <img src="https://files.docsautomator.co/f/pr-assets/client_v3-841/01-dialog.png" alt="The New document window with Browse templates, Create template with AI and Start blank" />
+  </Frame>
+
+  Go to **Documents** and click **New document**. See [Send a document for signature](/features/docsautomator-esign/send-for-signature) and the [AI template generator](/features/ai-template-generator).
+
+  ## Edit with AI in the Word editor
+
+  The Word editor now has an **Edit with AI** button next to **Dynamic fields**. It opens the DocsAutomator AI Agent on your automation with a new chat, ready for the change you want to make to the template.
+
+  <Frame>
+    <img src="https://files.docsautomator.co/f/pr/client_v3/edit-with-ai/header-word-1440.png" alt="The Word editor header with the buttons Edit with AI, Dynamic fields, Download, Template and Preview" />
+  </Frame>
+
+  Open a Word template in the Word editor and click **Edit with AI**. The button shows for Word templates only. See [DocsAutomator AI Agent](/features/docsautomator-ai-agent).
+
+  ## Preview shows where its data comes from
+
+  The live preview of a template now names its data source, for example "Airtable record", "Google Sheets row", "Notion page" or "HubSpot deal", with the source's logo. Without a record source, it says "Sample data". The preview also needs one header row less, so the document gets more room.
+
+  <Frame>
+    <img src="https://files.docsautomator.co/f/pr-assets/app-preview-source/notion-header-preview-1440.png" alt="The template header with the Template and Preview switch, and below it the label Notion page and the record picker" />
+  </Frame>
+
+  Open an automation and click **Preview** on the template card. See the [Word template guide](/docsautomator-basics/word-template-guide).
+
+  ## Fixes
+
+  - In the live preview, the Airtable record picker shows your newest records first, labels each record with its document name, and loads more records on request.
+  - A linked Google Sheet template now picks up placeholders and line items that you add in Google when you open the automation, without a click on Refresh.
+  - Images in AVIF format with 10 or 12 bits per color now appear in documents. When an AVIF or HEIC image cannot be read, the run log names the format and asks for a JPEG or PNG file.
+  - In Excel and Google Sheets templates, HEIC photos and AVIF images now appear in their cells, and a transparent AVIF image keeps its transparency.
+  - A tab or another invisible character in a value no longer stops a PDF template document. A character that the PDF font cannot print, such as an emoji, is left out, and the run log names it.
+  - When Airtable does not return all linked records, the run now stops with a clear error, so that no document is created with missing line items.
+  - The right sidebar of the automation editor can now be made as narrow as 320 pixels, so the template and the preview get more room.
+  - The Documents page shows the start screen until your workspace has its first document. The Automations page uses the same start screen layout.
+  - The AI Agent no longer calls a data source incomplete when your runs send all their data in the request.
+</Update>
+
+<Update label="November 28, 2026">
+  ## Fixes
+
+  - On small screens, the automation editor keeps the automation name and the template name readable.
+  - The four counters above the Documents list are smaller, and each one shows its details when you hover over it.
+</Update>
+
 <Update label="November 27, 2026">
   ## Template version history
 

@@ -7,6 +7,8 @@ name: Docs build
 
 on:
   pull_request:
+    # A draft PR runs no job (see each job's `if`). Marking it ready runs CI once.
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 
@@ -19,6 +21,7 @@ concurrency:
 
 jobs:
   docs-build:
+    if: github.event.pull_request.draft != true
     name: docs-build
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 15

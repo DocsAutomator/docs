@@ -11,13 +11,13 @@ DocsAutomator enables grouping of line items by specified variables to create st
 Grouping is set in the data mapping, not in the automation's Settings tab. In the automation editor, open **Data / Placeholders**, find the line items block, and pick a field under **Grouping** (below **Sort by**). DocsAutomator then puts the line items into one group for each value of that field.
 
 <Note>
-Grouping works with Google Docs templates. Word and spreadsheet (Excel or Google Sheets) templates do not show the Grouping field.
+Grouping works with Google Docs and Word templates. Every option on this page applies to both. Spreadsheet templates (Excel or Google Sheets) do not show the Grouping field.
 </Note>
 
 **Example:** Grouping by "Status" variable creates separate sections for each status value.
 
 <Warning>
-Merged cells will be unmerged when grouping is active.
+Merged cells will be unmerged when grouping is active. In Word templates, only the group header and calculation rows split merged cells; the line item rows keep them.
 </Warning>
 
 ## Styling Options
@@ -76,6 +76,9 @@ Group calculations only work for number or currency number columns. Number forma
 <AccordionGroup>
   <Accordion title="What determines sort order?">
     Groups sort alphabetically, reverse alphabetically, or manually per configuration.
+  </Accordion>
+  <Accordion title="Does grouping work with repeating sections?">
+    No. Grouping applies to line item tables, in Google Docs and Word templates. Line items that repeat a whole section of the document are not grouped.
   </Accordion>
   <Accordion title="Can I have multiple calculation rows?">
     Yes, you can configure multiple calculations (e.g., both Sum and Average) for each column.

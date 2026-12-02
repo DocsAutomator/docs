@@ -5,6 +5,55 @@ rss: true
 mode: "center"
 ---
 
+<Update label="December 1, 2026">
+  ## Save a Google Sheet template's result as a Google Sheet
+
+  A linked Google Sheet template can now save each result as a native Google Sheet in your Google Drive, next to the PDF and the Excel file.
+
+  - The new Sheet takes the locale and time zone of your template. A template set to Switzerland shows 1.0 and 01.01.2026 in the result.
+  - Every tab is kept as you designed it, and the formula results are stored.
+  - The link to the new Sheet can go to a field in Airtable, Google Sheets, Notion or SmartSuite. The API response returns it as `googleDocUrl`.
+  - In test mode, the Sheet's name carries the test mark.
+
+  <Frame>
+    <img src="https://files.docsautomator.co/f/pr/save-google-sheet/field-picked.png" alt="The Save Google Sheet action with a field picked for the link to the new Sheet" />
+  </Frame>
+
+  Open an automation with a linked Google Sheet template, go to **Actions** and add **Save Google Sheet**. Choose the Drive folder and, if you want, the field for the link. See the [spreadsheet template guide](/docsautomator-basics/spreadsheet-template-guide#excel-file-output).
+
+  ## Write the Drive link of the saved Excel or Word file to your record
+
+  When **Save Excel file** or **Save Word document** saves the file to Google Drive, each run can now write the file's Drive link to a field of your record. This works in Airtable, Google Sheets, Notion and SmartSuite, the same way as the Drive link of the PDF.
+
+  <Frame>
+    <img src="https://files.docsautomator.co/f/pr-assets/client_v3-849/with-folder.png" alt="The Save Excel file action with a Google Drive folder set and a field picked for the Excel file's Drive link" />
+  </Frame>
+
+  Open the **Save Excel file** or **Save Word document** action, choose a Google Drive folder, then pick the field for the link. See [Save Word document](/features/actions-after-document-generation/save-word-document#save-to-google-drive) and the [spreadsheet template guide](/docsautomator-basics/spreadsheet-template-guide#excel-file-output).
+
+  ## Subfolders for signed documents in Dropbox and Google Drive
+
+  The save of the signed or accepted PDF to Dropbox or Google Drive now takes an optional subfolder name with placeholders, for example `Signed/{{client}}`. A folder that does not exist yet is created, and an existing folder is reused.
+
+  <Frame>
+    <img src="https://files.docsautomator.co/f/pr/esign-save-subfolder/dropbox-subfolder-field.png" alt="The Save to Dropbox setting for signed documents with the Subfolder Name field" />
+  </Frame>
+
+  Open the **Signing & Acceptance** card of your automation, go to the **Settings** tab and fill in **Subfolder Name** under **After signing**. Type `/` to insert a placeholder. See [Signed PDF delivery](/features/docsautomator-esign#signed-pdf-delivery).
+
+  ## Fixes
+
+  - The automation editor stays fast with large templates. The preview no longer renders while it is hidden, and it draws only the pages near your view.
+  - In Excel and Google Sheets templates, a date placeholder in a date cell now becomes a real date and keeps the cell's date format, for example 01.01.2026.
+  - A PDF or a large image in your data no longer fails the run when our servers are busy. The image gets its own memory budget, and the run is tried up to three times.
+  - A run that is tried again no longer fails with "Please add a valid automation id" when the request sent the id in its body.
+  - Dropdown lists inside a window now open over the window's edge instead of being cut off.
+  - In a narrow right sidebar of the automation editor, rows such as the reminder settings now wrap instead of running past the edge.
+  - The Google Drive folder row in an action now fits its card. A long folder name ends with "…", and the edit and delete buttons stay inside the card.
+  - After you connect the first template of an automation, the editor shows the template instead of an empty preview.
+  - The Signing & Acceptance panel is simpler: the captions "Included in your plan" and "In test: to you" are gone.
+</Update>
+
 <Update label="November 30, 2026">
   ## Prefill signing fields from your data
 

@@ -50,6 +50,65 @@ People who join from an approval email get the **Approver** role. Owners and adm
 - Change member roles (owners only; admins can switch a person between member and approver)
 - Remove members from workspace (owners/admins only)
 
+## Limit Which Automations a Member Sees
+
+Owners and admins can limit a member to chosen automations. A limited member sees, opens and runs only those automations, with their documents, runs, signing requests and approvals. Every other automation is hidden from them, as if it did not exist.
+
+The limit applies everywhere the member works:
+
+- In the DocsAutomator app, including the Documents and Approvals pages.
+- In the Agent inside DocsAutomator.
+- In AI assistants such as Claude and ChatGPT, when the member connects DocsAutomator with their own account.
+
+Owners and admins always see every automation. Approvers see only their own approvals, as before.
+
+<Frame>
+  <img src="https://files.docsautomator.co/f/pr/client_v3/member-access/1-team-page.png" alt="The Team settings with Access for new members and the Automations column of each member" />
+</Frame>
+
+### Limit One Member
+
+<Steps>
+  <Step title="Open the Team settings">
+    Go to **Settings** and then **Team**.
+  </Step>
+  <Step title="Open the member's access">
+    In the **Team Members** table, click the value in the **Automations** column of the member, for example **All automations**.
+  </Step>
+  <Step title="Choose the automations">
+    Choose **Only these automations** and tick the automations the member may use.
+  </Step>
+  <Step title="Save">
+    Click **Save**. The change applies at once, without a new sign-in.
+  </Step>
+</Steps>
+
+To lift the limit, open the same window, choose **All automations** and click **Save**.
+
+### Access for New Members
+
+**Access for new members** sets what a person sees when they join the workspace as a member:
+
+- **All automations** is the default. New members see every automation, as before.
+- **Only these automations** gives every new member the automations you select.
+
+<Frame>
+  <img src="https://files.docsautomator.co/f/pr/client_v3/member-access/2-new-member-dialog.png" alt="The Access for new members window with a list of automations to choose" />
+</Frame>
+
+Go to **Settings**, then **Team**, and click the button under **Access for new members**. The setting applies to each person who accepts an invitation as a member, and to each person whose role changes to member. It does not change the access of people who are already members. You can change the access of each member later in the **Automations** column.
+
+### Good to Know
+
+- New automations stay hidden from limited members until you add them to their list.
+- An automation that a limited member creates or duplicates is added to their list, so they keep their own work.
+- When you change a member to admin, the limit ends. When you change a person to member, they get the access for new members.
+- Plan usage, such as the number of documents used, stays visible for the whole workspace.
+
+<Warning>
+**The API key is not limited.** The workspace API key reaches every automation, because a key belongs to the workspace, not to a person. Only owners and admins can see and create API keys. Keep them private, and do not share a key with a limited member. If a member had a key before you limited them, create a new key, move your integrations to it and delete the old key.
+</Warning>
+
 ## Security Features
 
 ### Team Folder Restriction
@@ -73,6 +132,8 @@ Restricts Google Drive access to a designated folder for team members:
 | Remove members | ✅ | ✅ | ❌ | ❌ |
 | Create automations | ✅ | ✅ | ✅ | ❌ |
 | Edit automations | ✅ | ✅ | ✅ | ❌ |
+| See every automation | ✅ | ✅ | Unless limited to chosen automations | ❌ |
+| Limit a member to chosen automations | ✅ | ✅ | ❌ | ❌ |
 | Approve their own approvals | ✅ | ✅ | ✅ | ✅ |
 | Delete workspace | ✅ | ❌ | ❌ | ❌ |
 
@@ -87,6 +148,12 @@ Restricts Google Drive access to a designated folder for team members:
   </Accordion>
   <Accordion title="Remove members promptly">
     Remove access when team members no longer need it.
+  </Accordion>
+  <Accordion title="Give each member only the automations they need">
+    Limit members who work on one part of your business to the automations of that part. Use **Access for new members** when most new members should start with a small set.
+  </Accordion>
+  <Accordion title="Keep API keys private">
+    An API key reaches every automation in the workspace. Share it only with people who should have full access.
   </Accordion>
   <Accordion title="Set up a team folder">
     Create a designated folder for document templates to control access.

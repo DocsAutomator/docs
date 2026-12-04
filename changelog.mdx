@@ -17,6 +17,56 @@ mode: "center"
   </Frame>
 
   Open **Settings**, go to **Team** and use **Access for new members**, or click the value in the **Automations** column of a member. See [Limit which automations a member sees](/features/team-management#limit-which-automations-a-member-sees).
+
+  ## Fixes
+
+  - When a signing or acceptance request waits for approval, the approved PDF and its links are saved to your Airtable or ClickUp record again after the approval.
+  - On the Team page, the role menu and the automations button have the same height.
+</Update>
+
+<Update label="December 2, 2026">
+  ## Line item grouping for Word templates
+
+  Word templates can now group line items, as Google Docs templates already could. For example, a final settlement can list its cost lines under one heading per category, with a subtotal for each group.
+
+  <Frame>
+    <img src="https://files.docsautomator.co/f/pr/client-word-grouping/app-word-grouping.png" alt="The line items block of a Word template automation with the Grouping setting" />
+  </Frame>
+
+  Open your automation, go to **Data / Placeholders** and open the line items block. Choose the field under **Grouping**, below **Sort by**. See [Line items grouping and calculations](/features/line-items/line-items-grouping-+-calculations).
+
+  ## Notify the person who sent a signing request
+
+  The notification recipients of a signing or acceptance request now include **Person who sent it**. With it turned on, the person who sent the request gets the progress, completion and decline emails, as long as they are a member of the workspace.
+
+  <Frame>
+    <img src="https://files.docsautomator.co/f/pr-assets/client_v3-851/notify-sender-option.png" alt="The notification recipients with the Person who sent it option" />
+  </Frame>
+
+  Open the **Signing & Acceptance** card of your automation, go to **Settings**, click **Edit Emails** and tick **Person who sent it**. See [Email configuration](/features/docsautomator-esign#email-configuration).
+
+  ## See your plan usage and when it resets
+
+  The sidebar now shows your workspace name at the top and, at the bottom, the documents used in this period, for example "42 of 200 documents", with your plan. On a trial, or past 80% of your plan, a button to subscribe or upgrade shows below it. News about new features moves into **What's new** at the bottom of the sidebar. The **Billing** page shows the current period and the exact date and time when your document count resets.
+
+  <Frame>
+    <img src="https://files.docsautomator.co/f/pr-assets/app-860/monthly-1024-usage.png" alt="The Current Usage box on the Billing page with the current period and the reset time" />
+  </Frame>
+
+  Look at the top of the sidebar, or open **Settings** and then **Billing**. See [Overage documents](/account-billing/overage-documents).
+
+  ## Fixes
+
+  - The subfolder for a signed document and the completion email now fill in the values the signers entered, for example a company name typed while signing.
+  - A run no longer fails when an image host does not answer. The run is tried again.
+  - An automation with a record source can now create documents without a mapped field, when a signer, a prefilled signing field or a step after signing uses the record.
+  - A required checkbox in a signing request shows the prefill option turned off, with the reason.
+  - The e-signature field popover in the Word editor is clearer.
+  - After a test-mode reminder or resend, the app names the person who received the test email.
+  - The setup guide's data source chooser is compact, with short titles for every source.
+  - The Agent keeps designing a template when you ask for a design after it showed the data source card.
+  - The line items header stays readable in a narrow sidebar.
+  - A group colour picked after **Transparent** now shows as the background.
 </Update>
 
 <Update label="December 1, 2026">

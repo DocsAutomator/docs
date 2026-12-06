@@ -355,19 +355,82 @@ Set this in the automation's **Signing & Acceptance** card, under **After signin
 
 ### Saving Field Values
 
-1. Open field mapping configuration
-2. Select eSign fields to save
-3. Choose destination data source fields
-4. Values save automatically on completion
+Signers can fill in text, checkbox and date fields while they sign. When everyone has signed, DocsAutomator saves these values to the record the document came from.
 
-**Mappable types:**
-- Text fields → Text columns
-- Checkbox fields → Yes/No columns
-- Date fields → Date columns
+1. Open the automation's **Signing & Acceptance** card.
+2. Under **After signing**, click **Configure Mappings** next to **Save Field Values To**.
+3. Choose a field of your data source for each e-sign field.
+4. Click **Save**. The values are saved when signing completes.
+
+The list shows only the fields that can hold each kind of value:
+
+| Source | Text field goes to | Checkbox goes to | Date goes to |
+|--------|-------------------|------------------|--------------|
+| Airtable | Single line text, long text, rich text, URL, email or phone field | Checkbox field | Date field or single line text |
+| Notion | Text property | Checkbox property | Date property |
+| Google Sheets | Any column | Any column (TRUE or FALSE) | Any column |
+| SmartSuite | Text, text area, link, email or phone field | Yes/No field | Date field or text field |
+| HubSpot | Text or phone property of the record, or a number property | Single checkbox property | Date or date and time property, or a text property |
+| ClickUp | Text, text area, URL, email or phone custom field, or a number or money field | Checkbox custom field | Date custom field, or a text field |
+| Google Forms | Any column of the linked responses sheet | Any column (TRUE or FALSE) | Any column |
+
+A number field receives the value only when the signer typed a plain number, such as `1250` or `1250.50`.
+
+A date keeps the day the signer picked. HubSpot date properties receive midnight UTC of that day. HubSpot date and time properties receive noon of that day in your HubSpot account's time zone. ClickUp date fields receive the day without a time.
+
+If a value cannot be saved, for example because the field was deleted or holds another type, the other values are still saved. The run shows a warning that names the field and the reason.
 
 <Note>
-Signature images are not mapped to data sources.
+Signature and initials images are not saved to data sources.
 </Note>
+
+A Google Forms automation saves values only when it reads the linked responses sheet. Google Forms responses themselves cannot be changed.
+
+### Field values in the webhook and API
+
+Every automation, with or without a data source, receives the values in the `esign.session_completed` webhook and in the API's [session details](/features/docsautomator-esign/docsautomator-esign-api-reference#get-session-details). Use this with the API, Zapier, Make, n8n, Softr, Glide, Noloco and the AI connectors, which have no record to save to.
+
+Both carry a `fields` list with one entry for each text, checkbox and date field:
+
+```json
+"fields": [
+  {
+    "key": "text_1_company_name",
+    "label": "company name",
+    "type": "text",
+    "value": "Acme Inc.",
+    "signerIndex": 1,
+    "signedBy": "signer@example.com",
+    "signedAt": "2026-12-02T10:15:00.000Z"
+  },
+  {
+    "key": "checkbox_1_agree",
+    "label": "agree",
+    "type": "checkbox",
+    "value": true,
+    "signerIndex": 1,
+    "signedBy": "signer@example.com",
+    "signedAt": "2026-12-02T10:15:00.000Z"
+  },
+  {
+    "key": "date_2",
+    "label": null,
+    "type": "date",
+    "value": "2026-12-02",
+    "signerIndex": 2,
+    "signedBy": "second@example.com",
+    "signedAt": "2026-12-02T11:40:00.000Z"
+  }
+]
+```
+
+- `key` is the tag without braces and `esign.`: `{{esign.text_1_company_name}}` becomes `text_1_company_name`.
+- `label` is the name part of the tag with spaces, or `null` when the tag has no name.
+- `type` is `text`, `checkbox` or `date`.
+- `value` is the text the signer typed, `true` or `false` for a checkbox, and a date as `YYYY-MM-DD`. A field the signer left empty has `null`.
+- `signerIndex` is the signer who filled the field.
+
+The older `fieldValues` object, keyed by tag, stays in the webhook with the same content.
 
 ## Webhook Integration
 
@@ -409,6 +472,17 @@ Fires once when all signers complete and the final signed PDF is generated.
       "value": "entered value"
     }
   },
+  "fields": [
+    {
+      "key": "text_1_field",
+      "label": "field",
+      "type": "text",
+      "value": "entered value",
+      "signerIndex": 1,
+      "signedBy": "signer@example.com",
+      "signedAt": "ISO date string"
+    }
+  ],
   "googleDriveFileId": "1aBcDeFgHiJkLmNoPqRsTuVwXyZ",
   "googleDriveUrl": "https://drive.google.com/file/d/1aBcDeFgHiJkLmNoPqRsTuVwXyZ/view",
   "googleDriveFolderId": "0BxAbCdEfGhIjKlMnOpQrStUvWx",
@@ -421,7 +495,9 @@ Fires once when all signers complete and the final signed PDF is generated.
 <Info>
 The `sourceData` field contains the original data from your data source that was used to generate the document. The `webhookParams` field contains any `webhookParams` you passed in the API request; `additionalParams` is an identical copy that exists only for legacy reasons — use `webhookParams` in new integrations.
 
-The identifier of the triggering record is included automatically, so you can identify which record the e-sign session belongs to: `recId` for Airtable, SmartSuite, and Notion, `taskId` for ClickUp, and `rowNumber` for Google Sheets.
+The identifier of the triggering record is included automatically, so you can identify which record the e-sign session belongs to: `recId` for Airtable, SmartSuite, Notion and HubSpot, `taskId` for ClickUp, and `rowNumber` for Google Sheets.
+
+`fields` lists what the signers filled in. See [Field values in the webhook and API](#field-values-in-the-webhook-and-api).
 </Info>
 
 <Info>

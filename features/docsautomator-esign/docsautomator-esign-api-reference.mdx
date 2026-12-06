@@ -114,6 +114,26 @@ Per-signer fields include `declinedAt` and `declineReason` for any signer who de
       "value": "data:image/png;base64,...",
       "signedAt": "2026-04-22T14:02:11.000Z",
       "signedBy": "alice@example.com"
+    },
+    {
+      "fieldId": "text_1_company",
+      "type": "text",
+      "tagName": "{{esign.text_1_company}}",
+      "signerIndex": 1,
+      "value": "Acme Inc.",
+      "signedAt": "2026-04-22T14:02:11.000Z",
+      "signedBy": "alice@example.com"
+    }
+  ],
+  "fields": [
+    {
+      "key": "text_1_company",
+      "label": "company",
+      "type": "text",
+      "value": "Acme Inc.",
+      "signerIndex": 1,
+      "signedBy": "alice@example.com",
+      "signedAt": "2026-04-22T14:02:11.000Z"
     }
   ],
   "signers": [
@@ -415,6 +435,7 @@ Triggered when all signers complete signing and final PDF is generated.
     }
   ],
   "fieldValues": { },
+  "fields": [ ],
   "googleDriveFileId": "1aBcDeFgHiJkLmNoPqRsTuVwXyZ",
   "googleDriveUrl": "https://drive.google.com/file/d/1aBcDeFgHiJkLmNoPqRsTuVwXyZ/view",
   "googleDriveFolderId": "0BxAbCdEfGhIjKlMnOpQrStUvWx",
@@ -427,6 +448,8 @@ Triggered when all signers complete signing and final PDF is generated.
 <Note>
 The `googleDriveFileId`, `googleDriveUrl`, and `googleDriveFolderId` fields are only present when "Save to Google Drive" is enabled in the Signed PDF Delivery settings.
 </Note>
+
+`fields` lists the text, checkbox and date values the signers filled in, with `key`, `label`, `type`, `value`, `signerIndex`, `signedBy` and `signedAt`. The session details endpoint returns the same list. See [Field values in the webhook and API](/features/docsautomator-esign#field-values-in-the-webhook-and-api).
 
 ### Signer Signed
 

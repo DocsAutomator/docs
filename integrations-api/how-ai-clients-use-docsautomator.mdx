@@ -20,7 +20,7 @@ These rules protect the people who receive your documents.
 
 - Every tool that sends email or changes your setup is marked as such for your AI client (MCP tool annotations). AI clients that ask before such actions, such as ChatGPT with its Allow card, ask you first.
 - DocsAutomator refuses a live document while the automation is in test mode, and before the automation has made its first test document.
-- In test mode, every email, signing, acceptance and approval request goes to you, never to the real recipient. The result names the address it went to and who a live run would reach. Test documents are watermarked and never count against your plan.
+- In test mode, every email, signing, acceptance and approval request goes to you, the person signed in, never to the real recipient. With an API key, it goes to the workspace owner. A team member picked under **Test messages go to** in the automation settings gets every test of that automation instead. The result names the address it went to and who a live run would reach. Test documents are watermarked and never count against your plan.
 - An automation moved to the trash can be restored from the Trash in the DocsAutomator app.
 
 ### A confirmation dialog in your AI client
@@ -44,7 +44,7 @@ Tested with: Claude Code and Codex.
 
 ### Test before live
 
-- The first document of a new setup goes out in test mode. Test mode runs the full flow for free: every signing or acceptance email comes to you, with a watermark, and nothing counts against your plan.
+- The first document of a new setup goes out in test mode. Test mode runs the full flow for free: every signing or acceptance email comes to the person testing, not to your recipients, with a watermark, and nothing counts against your plan.
 - Going live is the last step. It only removes the watermark and counts the documents.
 - DocsAutomator also checks this on the server: when your AI client does not ask for a mode, the first document of a new automation goes out in test mode, and a live document from an automation that has not made a test document yet is refused.
 

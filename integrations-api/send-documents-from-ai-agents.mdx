@@ -1,0 +1,173 @@
+---
+title: "Send documents from an AI agent"
+description: "How an AI agent sends one document from a template, changes a template, and decides when an automation is needed, with exact tool calls and an HTTP example"
+icon: "robot"
+---
+
+This page is written for AI agents and for the people who build them: Claude, ChatGPT, Cursor, coding agents and apps built with AI. It shows the exact calls to the [DocsAutomator MCP server](/integrations-api/docsautomator-mcp) (`https://mcp.docsautomator.co/mcp`).
+
+## Templates and automations
+
+- **A template** is a file with placeholders: the user's own Word file, Google Doc or PDF in My Templates, or a ready-made template from the gallery. It has no saved settings.
+- **An automation** is a saved setup around a template: what starts it (an Airtable button or automation, Zapier, Make, n8n, a schedule), approvals, fixed actions after the document, and filing the signed PDF back to a record.
+
+One document needs only a template. It is one call, `create_document` with `templateId`, called a one-off send. It needs no automation and saves nothing except the send itself.
+
+## Send one document
+
+<Steps>
+  <Step title="Find the template">
+    Search the workspace's own templates:
+
+    ```json
+    { "name": "search", "arguments": { "query": "quote", "in": "my_templates" } }
+    ```
+
+    Each result has a `templateId`, a name and a type (`word`, `google_docs` or `pdf`). When nothing fits, search the gallery with `"in": "templates"`. A gallery id works directly as `templateId`: DocsAutomator copies the template into My Templates on the first send.
+
+    A file the user has that is not in My Templates yet is uploaded once at [Templates](https://app.docsautomator.co/templates) with **Upload template**.
+  </Step>
+  <Step title="Send a test">
+    ```json
+    {
+      "name": "create_document",
+      "arguments": {
+        "templateId": "6650f1c2a1b2c3d4e5f60718",
+        "data": {
+          "client_name": "Acme GmbH",
+          "quote_date": "15 January 2027",
+          "total": "$3,600.00",
+          "line_items_1": [
+            { "description": "Consulting day", "quantity": 3, "amount": "$3,600.00" }
+          ]
+        },
+        "closeType": "acceptance",
+        "recipients": [{ "signer": 1, "email": "anna@acme.com", "name": "Anna Berg" }],
+        "mode": "test"
+      }
+    }
+    ```
+
+    - `data` holds every placeholder's value, as it should print. A one-off send applies no number or date formats, so pass `"$3,600.00"`, not `3600`. Rows of a table go in `line_items_1` as a list. `""` leaves a placeholder blank on purpose.
+    - `closeType` is `"acceptance"` (the recipient reads the document and taps Accept) or `"signature"`. Acceptance works with Word and Google Docs templates; a PDF template closes by signature.
+    - A Word or Google Docs template is signed where its `{{esign.signature_1}}` tags are. A PDF template sent for signature takes `fields`, for example `[{ "signer": 1, "type": "signature", "anchor": "Accepted by" }]`, where `anchor` is text printed where the signer signs.
+    - A test is free and watermarked, and every email goes only to the person testing, never to the recipients in the call. With an API key, that is the workspace owner. Tests work on a trial too.
+
+    When a placeholder has no value, nothing is sent. The answer names the placeholders, so the agent can ask the user for all of them in one question and call again.
+  </Step>
+  <Step title="Send it live">
+    After the user confirms the recipient, the document and the values, send the same call with `"mode": "live"`. A live document needs a paid plan and counts as one document in the plan, also when it is signed or accepted. Signing and acceptance are included in every paid plan.
+  </Step>
+</Steps>
+
+The answer of a test or live send includes:
+
+| Field | What it holds |
+|---|---|
+| `signingSessionId` | The signing or acceptance session, for the follow-up calls below |
+| `signingLinks` | One link per recipient |
+| `pdfUrl` | The document as generated, before anyone signs |
+| `draftUrl` | The send page in the app, where a person can check the document |
+| `liveSendsOfTemplateLast30Days` | The live sends of this template in the last 30 days, this one included |
+| `reminders` | Which reminders the recipients get |
+
+### Send again
+
+For "the same as last time" or "again with the new date", pass `"like": "last"`. The send starts from the last send of that template (values, recipients, close type, email and language), and the call's own `data` and `recipients` go on top:
+
+```json
+{
+  "name": "create_document",
+  "arguments": { "templateId": "6650f1c2a1b2c3d4e5f60718", "like": "last", "data": { "quote_date": "1 February 2027" }, "mode": "test" }
+}
+```
+
+For a different customer, pass all of that customer's values and recipients, so nothing from the last customer stays in the document.
+
+### Follow up
+
+- `list_esign_sessions` lists the sessions. `waitingOn` names who has not signed or accepted yet.
+- `list_esign_sessions` with `"sessionId"` returns one session with its status and, once it is completed, `signedPdfUrl`. Add `"include": ["audit"]` for the audit trail.
+- `send_esign_reminder`, `resend_esign_invite` and `cancel_esign_session` act on one session.
+
+A one-off send does not file the signed PDF back to a record. It stays in DocsAutomator under [Documents](https://app.docsautomator.co/documents). Filing back needs an automation.
+
+## Change a template
+
+```json
+{
+  "name": "edit_word_template",
+  "arguments": { "templateId": "6650f1c2a1b2c3d4e5f60718", "instruction": "Add a 'Valid until' line under the date, as a placeholder valid_until" }
+}
+```
+
+- `edit_word_template` changes a Word template with one instruction. Each edit is a saved version; `undo_template_edit` with the same `templateId` reverts it, and `compare_template_versions` shows what changed.
+- **A variant is a copy.** For a version for another case, copy the template first, then edit the copy:
+
+  ```json
+  { "name": "set_template", "arguments": { "copyOf": "6650f1c2a1b2c3d4e5f60718", "name": "Quote (German)" } }
+  ```
+
+  The answer has the new `templateId`.
+- **A template used by an automation asks first.** When an automation uses the template, an edit changes that automation's documents too. The tool then changes nothing and answers with a question: change it everywhere, or make a copy. The agent asks the user and sends the same call again within 10 minutes after a yes.
+- A Google Doc or PDF template is changed by the user in the app.
+
+## When to set up an automation
+
+An agent sets up an automation only when:
+
+- what starts the document can only say "go, for this record": an Airtable button or automation, Zapier, Make, n8n or a schedule;
+- the user wants the signed PDF filed back to a record;
+- the user wants a saved setup, for example because the same template goes out again and again. `liveSendsOfTemplateLast30Days` shows how often.
+
+A template the user already sends becomes an automation with one click at `https://app.docsautomator.co/templates/<templateId>/use`. For a new setup, the agent calls `create_automation` with the `dataSourceName` of the tool the data lives in, then `set_template`, `set_data_source` and `configure_esignature` (its `signedPdfField` names the record field for the signed PDF). The first document is a test from a real record: `create_document` with `automationId`, `recId` and `"mode": "test"`. An automation takes raw values: numbers as numbers and dates as ISO dates, printed with the automation's formats.
+
+## The same send over HTTP
+
+Coding agents and apps built with AI can make the same one-off send over plain HTTP. The MCP server takes a DocsAutomator API key as a Bearer token (or in an `X-API-Key` header). Find the key under [Settings > API keys](https://app.docsautomator.co/settings/workspace/api); see [API keys](/more/finding-your-api-key). A connection with an API key gets no confirmation dialog, so the code itself must ask a person before a live send.
+
+The exchange has three requests: start a session, confirm it, then call the tool. Answers come as a server-sent event stream (`event: message` and a `data:` line with the JSON-RPC answer).
+
+```bash
+MCP=https://mcp.docsautomator.co/mcp
+AUTH="Authorization: Bearer $DOCSAUTOMATOR_API_KEY"
+
+# 1. Start a session. The mcp-session-id answer header names it.
+SID=$(curl -sS -D - -o /dev/null "$MCP" -H "$AUTH" \
+  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"my-app","version":"1.0"}}}' \
+  | awk 'tolower($1)=="mcp-session-id:" {print $2}' | tr -d '\r')
+
+# 2. Confirm the session.
+curl -sS "$MCP" -H "$AUTH" -H "Mcp-Session-Id: $SID" -H 'MCP-Protocol-Version: 2025-06-18' \
+  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","method":"notifications/initialized"}'
+
+# 3. Send the document as a test.
+curl -sS "$MCP" -H "$AUTH" -H "Mcp-Session-Id: $SID" -H 'MCP-Protocol-Version: 2025-06-18' \
+  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -d '{
+    "jsonrpc": "2.0", "id": 2, "method": "tools/call",
+    "params": {
+      "name": "create_document",
+      "arguments": {
+        "templateId": "6650f1c2a1b2c3d4e5f60718",
+        "data": { "client_name": "Acme GmbH", "quote_date": "15 January 2027", "total": "$3,600.00" },
+        "closeType": "acceptance",
+        "recipients": [{ "signer": 1, "email": "anna@acme.com", "name": "Anna Berg" }],
+        "mode": "test"
+      }
+    }
+  }'
+```
+
+The tool's answer is in `result.content[0].text`, as JSON text with the fields in the table above. Keep the session id for more calls. When the server answers a call with 404, the session has ended: start a new one with step 1. An MCP client library, such as the official TypeScript or Python SDK, does these steps for you.
+
+To make documents from your own app again and again without an agent, an automation and the [DocsAutomator API](/integrations-api/docsautomator-api) (`POST /createDocument` with the automation id) are the better fit.
+
+## Related
+
+- [DocsAutomator MCP](/integrations-api/docsautomator-mcp): connect an AI client and see every tool.
+- [How AI clients use DocsAutomator](/integrations-api/how-ai-clients-use-docsautomator): the rules DocsAutomator gives AI clients.
+- [Send for signature](/features/docsautomator-esign/send-for-signature): the same one-off send in the app.
+- [The DocsAutomator skill for Claude](https://github.com/DocsAutomator/docsautomator-mcp): these steps as a skill.

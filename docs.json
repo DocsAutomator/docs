@@ -109,6 +109,7 @@
                   "integrations-api/make",
                   "integrations-api/docsautomator-api",
                   "integrations-api/docsautomator-mcp",
+                  "integrations-api/send-documents-from-ai-agents",
                   "integrations-api/how-ai-clients-use-docsautomator"
                 ]
               },

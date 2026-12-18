@@ -92,6 +92,14 @@ A PDF template shows only **To sign** and **By email**. See [Acceptance](/featur
 
 The dialog that opens is called **Send for signature**, **Send to accept** or **Send by email**. Enter a name and an email for each person. To sign, the dialog lists each signer who has fields in the document. To accept or by email, click **Add another person** for more recipients, up to 20.
 
+### In order
+
+With two or more signers or recipients, to sign or to accept, the dialog has an **In order** switch. Off, everyone gets the email at once. On, they go one after another, from top to bottom: each person gets the email after the one above signs or accepts. Use the arrows next to a person to move them up or down. A send by email has no order.
+
+On the document page, the signing card then says "Signers sign one at a time, in this order." See [Documents](/features/documents#signing-card).
+
+### Empty placeholders
+
 If some placeholders are still empty, the dialog says how many. They stay blank in the document. When you send, DocsAutomator asks "Send anyway?" first, and **Fill in** takes you back to the values.
 
 ### The email
@@ -154,6 +162,7 @@ For MCP clients, `create_document` takes `templateId` in place of `automationId`
 - `templateId`: the template to send. `search` with `in: "my_templates"` lists your templates, and `in: "templates"` lists the gallery. A gallery template is a Word file, so it signs at its tags.
 - `data`: the placeholder values.
 - `closeType`: `signature` (the default), `acceptance` (Word and Google Docs) or `email` (the PDF attached, nobody signs).
+- `signingOrder`: `parallel` (the default: everyone at once) or `sequential` (one after another, in the order of `recipients`). Not with `closeType` `email`.
 - `recipients`: one entry per signer or recipient, for example `[{ "signer": 1, "email": "anna@acme.com", "name": "Anna Weber" }]`.
 - `fields` (PDF only): where each signer signs, placed by text printed in the document: `[{ signer, type, anchor, offsetX?, offsetY? }]`. For a Word file or a Google Doc, leave `fields` out: the tags in the document are the fields. If you pass it, the call is refused with an error that says so.
   - `type`: `signature`, `initials` or `date`.

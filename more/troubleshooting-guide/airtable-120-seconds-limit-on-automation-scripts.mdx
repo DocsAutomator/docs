@@ -1,48 +1,97 @@
 ---
-title: "Airtable: 120 Seconds Limit on Automation Scripts"
-description: "Resolve timeout errors when generating documents via Airtable automations"
+title: "Airtable: Automation Script Times Out After 30 Seconds"
+description: "Fix Airtable automation scripts that fail while a document is still being created"
 icon: "clock"
 ---
 
 ## Problem
 
-When generating documents via an Airtable automation script, requests that exceed 120 seconds fail with an error. This is an Airtable platform limitation on automation script execution time.
+An Airtable automation script that creates a document fails with a timeout, although the document is created in DocsAutomator. This happens when the document takes longer than 30 seconds.
 
-<Warning>
-Airtable enforces a 120-second (2 minute) execution limit on all automation scripts. Complex documents may exceed this limit.
-</Warning>
+Airtable stops every `fetch` call in a script after 30 seconds. Older DocsAutomator scripts made one call and waited in it for the finished document, so a document that took longer than 30 seconds failed in Airtable.
+
+<Info>
+Airtable's limits for the "Run a script" action: each `fetch` call times out after 30 seconds, a script may make 50 `fetch` calls, and a script may run for 180 seconds on the Team and Free plans and 240 seconds on the Business and Enterprise Scale plans.
+</Info>
 
 ## Solution
 
-Add `async: true` to your automation script. This allows the script to execute asynchronously without blocking on the DocsAutomator request.
-
-### Implementation Steps
+Replace your script with the current one. It starts the document with `async: true`, which answers at once with a job id, and then checks the job every 5 seconds for up to 160 seconds. Each call answers within a second, so no call reaches the 30-second limit.
 
 <Steps>
-  <Step title="Open Automation Settings">
-    Navigate to the bottom of your DocsAutomator automation configuration page
+  <Step title="Copy the current script">
+    In DocsAutomator, open your automation, click **Setup Instructions** on the Data card and choose **Airtable automation script** (or **Interface button**). Copy the script. Click **Create a key for this** first if the script shows `YOUR_API_KEY`.
   </Step>
-  <Step title="Enable Async Mode">
-    Locate the toggle to enable async mode and turn it on
+  <Step title="Replace the script in Airtable">
+    Open your Airtable automation, select the **Run a script** action, and replace the old script with the copied one. Keep the `recId` input variable set to the record ID of the triggering record.
   </Step>
-  <Step title="Copy the Script">
-    When enabled, a code snippet with `async: true` becomes available. Copy this adjusted script from the code area.
-  </Step>
-  <Step title="Update Airtable">
-    Paste the updated script into your Airtable automation
+  <Step title="Test the automation">
+    Click **Test** in Airtable. The log shows the link to the PDF when the document is done.
   </Step>
 </Steps>
 
-## How It Works
+## The script
 
-The asynchronous approach prevents the 120-second timeout by allowing Airtable to process the script without waiting for the complete response from DocsAutomator. This enables longer document generation processes to complete successfully.
+This is the script from the setup guide. Replace `YOUR_API_KEY` and `YOUR_AUTOMATION_ID` with your own values.
 
-<Info>
-With async mode enabled, the script returns immediately and DocsAutomator continues processing in the background. The generated PDF will still be saved to your specified attachment field.
-</Info>
+```javascript
+const baseUrl = 'https://api.docsautomator.co'
+const headers = {
+  'Content-Type': 'application/json',
+  'Authorization': 'Bearer YOUR_API_KEY'
+}
+const sleep = (ms) => typeof setTimeout === 'function'
+  ? new Promise((resolve) => setTimeout(resolve, ms))
+  : (() => { const end = Date.now() + ms; while (Date.now() < end) {} })()
+
+// Start the document. async: true answers at once with a jobId.
+const res = await fetch(baseUrl + '/createDocument', {
+  method: 'post',
+  headers,
+  body: JSON.stringify({
+    recId: input.config().recId,
+    docId: 'YOUR_AUTOMATION_ID',
+    async: true
+  })
+})
+const started = await res.json()
+if (!res.ok) throw new Error('DocsAutomator: ' + (started.message || res.status))
+
+// Check the job every 5 seconds, for up to 160 seconds.
+let job = { status: 'waiting' }
+const deadline = Date.now() + 160000
+while (started.jobId && Date.now() < deadline) {
+  await sleep(5000)
+  const poll = await fetch(baseUrl + '/job/' + started.jobId, { headers })
+  job = await poll.json()
+  if (!poll.ok) throw new Error('DocsAutomator: ' + (job.message || poll.status))
+  if (job.status === 'completed' || job.status === 'failed') break
+}
+
+if (job.status === 'failed') throw new Error('DocsAutomator: ' + job.error)
+if (job.status === 'completed') {
+  console.log('PDF: ' + (job.result.pdfUrl || 'none'))
+  console.log(job.result)
+  output.set('pdfUrl', job.result.pdfUrl || '')
+} else {
+  console.log('The document is still being created and will finish on its own.')
+  console.log(started)
+}
+```
+
+What the script does:
+
+- **When the document is done**, it logs the PDF link and sets the output `pdfUrl`, which later steps of your Airtable automation can use.
+- **When the document fails**, it stops with the error, so the automation run shows as failed in Airtable's run history.
+- **When the document takes longer than 160 seconds**, it logs that the document is still being created. DocsAutomator finishes it anyway and saves it as your automation is set up, for example to an attachment field.
+
+Airtable automation scripts have no `setTimeout`, so the script waits between checks in a short loop.
 
 ## Related
 
 <Card title="Airtable Integration" icon="database" href="/integrations-api/airtable">
   Learn more about setting up Airtable with DocsAutomator
+</Card>
+<Card title="Get Job Status" icon="list-check" href="/api-reference/documents/get-job-status">
+  The job status endpoint the script checks
 </Card>

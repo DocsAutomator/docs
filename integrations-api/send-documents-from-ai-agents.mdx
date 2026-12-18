@@ -74,8 +74,9 @@ One document needs only a template. It is one call, `create_document` with `temp
 
     - `data` holds every placeholder's value, as it should print. A one-off send applies no number or date formats, so pass `"$3,600.00"`, not `3600`. Rows of a table go in `line_items_1` as a list.
     - `closeType` is `"signature"` (the default), `"acceptance"` (the recipient reads the document and taps Accept) or `"email"` (one email with the PDF attached; nobody signs). Acceptance works with Word and Google Docs templates. A PDF template goes out by signature or by email.
+    - Several signers or recipients get the email at once. With `"signingOrder": "sequential"`, they get it one after another, in the order of `recipients`: each one after the person before signs or accepts. A send by email has no order. An order is no reason for an automation.
     - A Word or Google Docs template is signed where its `{{esign.signature_1}}` tags are. A PDF template sent for signature takes `fields`, for example `[{ "signer": 1, "type": "signature", "anchor": "Accepted by" }]`, where `anchor` is text printed where the signer signs.
-    - A test is free and watermarked, and every email goes only to the person testing, never to the recipients in the call. With an API key, that is the workspace owner. Tests work on a trial too.
+    - A test is free and watermarked, and every email goes only to the person testing, never to the recipients in the call. A test in order sends the person testing the first email now and each next one after they sign or accept the one before. With an API key, that is the workspace owner. Tests work on a trial too.
 
     When a placeholder has no value, nothing is sent, also when it is passed as `""`. The answer names the placeholders, so the agent asks the user for all of them in one question and calls again. A placeholder whose line the template deletes when empty needs no value.
 
@@ -107,7 +108,7 @@ The answer of a test or live send includes:
 
 ### Send again
 
-For "the same as last time" or "again with the new date", pass `"like": "last"`. The send starts from the last send of that template (values, recipients, close type, email and language), and the call's own `data` and `recipients` go on top:
+For "the same as last time" or "again with the new date", pass `"like": "last"`. The send starts from the last send of that template (values, recipients, close type, order, email and language), and the call's own `data` and `recipients` go on top:
 
 ```json
 {

@@ -195,7 +195,8 @@ DocsAutomator formats every value itself, so an AI client sends raw values: numb
   - `fields` (PDF, to sign): where each signer signs. For a Word file or a Google Doc, the signing tags in the document are the fields. See [Send a document for signature](/features/docsautomator-esign/send-for-signature#from-docsautomator-agent-claude-or-chatgpt).
   - `email`: this send's email: `subject`, `body`, `senderName`, and `service` with `account` for a connected Gmail or Outlook account.
   - `language`: the language of the email and the signing page.
-  - `like`: `"last"` starts from the last send of the template, with the call's own values on top.
+  - `signingOrder`: `parallel` (the default: everyone at once) or `sequential` (one after another, in the order of `recipients`). Not with `closeType` `email`.
+  - `like`: `"last"` starts from the last send of the template, with the call's own values on top. It keeps the last send's order.
   - `blank`: the placeholders the user chose to leave empty. A placeholder with no value and not in `blank` stops the send, and the answer names it, so your AI client asks you.
 - `mode`: `test` (a watermarked, free document; every email, signing, acceptance and approval request goes to the person testing) or `live` (a real document that goes to your recipients). The older value `preview` runs as `test`.
 - `data`: placeholder values, sent raw

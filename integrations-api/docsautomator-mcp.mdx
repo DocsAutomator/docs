@@ -111,7 +111,7 @@ A client that does not support sign-in sends an API key in the header `Authoriza
 
 ## Available Tools
 
-The MCP server gives your AI client 22 tools. Your AI client sees each tool with its full instructions after it connects.
+The MCP server gives your AI client 23 tools. Your AI client sees each tool with its full instructions after it connects.
 
 The rules DocsAutomator gives your AI client, including the confirmations before any send, are listed in [How AI clients use DocsAutomator](/integrations-api/how-ai-clients-use-docsautomator).
 
@@ -124,18 +124,19 @@ The main path: your AI client is the data source. It reads the placeholders with
 | `get_profile` | Show which DocsAutomator workspace and account the connection uses |
 | `list_automations` | List your automations, with each automation's description when set |
 | `get_automation` | Read one automation: template, placeholders with their meaning and print format, data source, field mappings, output and signing settings. On request it adds the exact trigger setup for its data source, or the text of a Google Doc or Word template |
-| `create_automation` | Create an automation, start one from another automation's template, or copy a whole automation |
+| `create_automation` | Create an automation, start one from a template in My Templates or the gallery (`templateId`) or from another automation's template, or copy a whole automation |
 | `configure_automation` | Name, description, status (live, test, inactive or trash), document name field, locale, time zone, date format, and automatic triggers for record sources |
 
 ### Templates
 
 | Tool | Purpose |
 |------|---------|
-| `generate_word_template` | Design a new Word template with AI, in your brand when you give your website |
+| `generate_word_template` | Design a new Word template with AI, in your brand when you give your website. Without an automation, it is saved to My Templates |
 | `edit_word_template` | Change the Word template with an instruction (layout, styling, text, also in tables inside tables, placeholders, logo) |
 | `undo_template_edit` | Undo the last AI change to the Word template, up to 5 steps back |
-| `set_template` | Use a gallery template, your own Word or PDF file, or a Google Doc you already have |
-| `search` | Search the DocsAutomator documentation or the template gallery |
+| `compare_template_versions` | Show what changed between two saved versions of a Word template |
+| `set_template` | Use a gallery template, your own Word or PDF file, or a Google Doc you already have. Without an automation, it saves the template to My Templates and returns its fields; with no file, it returns a one-time upload link. It also copies a template and restores a saved Word version |
+| `search` | Search the DocsAutomator documentation, the template gallery or your own templates in My Templates. Template results list their fields |
 
 ### Placeholders
 
@@ -156,7 +157,7 @@ The main path: your AI client is the data source. It reads the placeholders with
 | Tool | Purpose |
 |------|---------|
 | `configure_output` | Email, PDF to Google Drive or OneDrive, Word and Google Doc copies, PDF merge, webhook, and write-back fields |
-| `create_document` | Make a document |
+| `create_document` | Make a document from an automation, or send one from a template to sign, to accept or by email |
 | `get_recent_runs` | Recent runs with their real error messages, or the status of one queued document |
 
 ### Acceptance and signature
@@ -189,7 +190,13 @@ DocsAutomator formats every value itself, so an AI client sends raw values: numb
 
 `create_document` parameters:
 - `automationId` (required unless you pass `templateId`): the automation ID
-- `templateId`: in place of `automationId`, sends one document from a template for signature. For a Word file or a Google Doc, the signing tags in the document are the fields. For a PDF, `fields` places them. See [Send a document for signature](/features/docsautomator-esign/send-for-signature#from-docsautomator-agent-claude-or-chatgpt).
+- `templateId`: in place of `automationId`, sends one document from a template with no automation. Values go in `data` as they should print. See [Send documents from an AI agent](/integrations-api/send-documents-from-ai-agents).
+  - `closeType`: `signature` (the default), `acceptance` (Word and Google Docs templates) or `email` (one email with the PDF attached; nobody signs).
+  - `fields` (PDF, to sign): where each signer signs. For a Word file or a Google Doc, the signing tags in the document are the fields. See [Send a document for signature](/features/docsautomator-esign/send-for-signature#from-docsautomator-agent-claude-or-chatgpt).
+  - `email`: this send's email: `subject`, `body`, `senderName`, and `service` with `account` for a connected Gmail or Outlook account.
+  - `language`: the language of the email and the signing page.
+  - `like`: `"last"` starts from the last send of the template, with the call's own values on top.
+  - `blank`: the placeholders the user chose to leave empty. A placeholder with no value and not in `blank` stops the send, and the answer names it, so your AI client asks you.
 - `mode`: `test` (a watermarked, free document; every email, signing, acceptance and approval request goes to the person testing) or `live` (a real document that goes to your recipients). The older value `preview` runs as `test`.
 - `data`: placeholder values, sent raw
 - `recId`: the record ID for Airtable, Notion, SmartSuite and ClickUp automations
@@ -202,6 +209,8 @@ DocsAutomator formats every value itself, so an AI client sends raw values: numb
 - `idempotencyKey`: your own key for this document, up to 255 characters. The same key within 7 days returns the first result and creates no second document. See [Safe retries](/api-reference/documents/create-from-api#safe-retries-with-an-idempotency-key).
 
 **Signing and acceptance:** if the automation has signing or acceptance turned on, `create_document` starts it. The answer includes the session and its signing links.
+
+**A live send goes out once:** when the same live `create_document` call (same template or automation, recipients, close type and values) comes again within 10 minutes, nothing new is sent. The answer has `"alreadySent": true` and names the first send.
 
 **Recipients named in chat:** the assistant always passes `recipients` when a document goes out for signing or acceptance. When you tell the assistant who should sign or accept ("send quote 12 to Anna at anna@acme.com"), it passes that person in `recipients`. This works for every data source, including Airtable, Notion, Google Sheets, SmartSuite and ClickUp automations called with a record ID, and you do not need a second automation to send from chat. A listed signer's email and name replace the saved ones for that one document; the automation itself does not change. `signer` is the signer's number from `get_automation`. It can be left out when the automation has exactly one signer and is needed when it has two or more.
 

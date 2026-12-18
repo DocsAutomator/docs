@@ -1,12 +1,12 @@
 ---
 title: "Send a document for signature"
 sidebarTitle: "Send for signature"
-description: "Pick a file or template, fill it in, add the signing fields and send it"
+description: "Pick a file or template, fill it in, and send it to sign, to accept or by email"
 icon: "paper-plane"
-keywords: ["send for signature", "one document", "sign a contract", "sign an NDA", "signature fields", "signing tags", "initials", "draft"]
+keywords: ["send for signature", "one document", "sign a contract", "sign an NDA", "signature fields", "signing tags", "initials", "draft", "send to accept", "send by email", "one-off send"]
 ---
 
-Use **Send for signature** to get one document signed without setting up an automation.
+Use **Send for signature** to send one document without setting up an automation: to sign, to accept or by email.
 
 ## Start a document
 
@@ -71,21 +71,50 @@ If you placed fields on this PDF before, they are already in place. Check that t
 
 ### Every signer needs a signature field
 
-For a Word file or a Google Doc, that is a signature tag such as `{{esign.signature_1}}`. For a PDF, it is a placed **Signature** field. Until every signer has one, the panel on the right shows this message and an **Edit** button, and you cannot send:
+This applies when you send **To sign**. For a Word file or a Google Doc, the field is a signature tag such as `{{esign.signature_1}}`. For a PDF, it is a placed **Signature** field. Until every signer has one, you cannot send the document to sign: the send dialog shows this message, with an **Edit** button in place of **Send**.
 
 - Word and Google Docs: "Add a signature field in the document where each signer signs."
 - PDF: "Place a signature field for each signer."
 
-## Who signs?
+A document without a signature field can still go out **To accept** or **By email**, or you can click **Download PDF**.
 
-Click **Send for signature**. The **Who signs?** dialog lists each signer who has fields in the document. Enter a name and an email for each, then click **Send**. Each signer gets an email with a link to sign.
+## Send it
 
-If a signer has no signature field, the dialog shows the same message, with **Edit** in place of **Send**.
+Click **Send** at the top right. The menu shows how the document can go out:
 
-## Check before you send
+| Choice | What happens | Templates |
+|---|---|---|
+| **To sign** | Each signer gets an email with a link and signs online. | Word, Google Docs and PDF |
+| **To accept** | Each recipient gets an email with the document and one **Accept** button. The document needs no signature fields. | Word and Google Docs |
+| **By email** | One email goes to every recipient, with the PDF attached. Nobody signs. | Word, Google Docs and PDF |
 
-- **Preview** shows what the signers will see. It sends nothing.
-- **Send a test to me** sends the signing email to you only. The test is free, carries a watermark and does not count toward your plan. During a trial, this button is hidden.
+A PDF template shows only **To sign** and **By email**. See [Acceptance](/features/docsautomator-esign/acceptance) for how acceptance works.
+
+The dialog that opens is called **Send for signature**, **Send to accept** or **Send by email**. Enter a name and an email for each person. To sign, the dialog lists each signer who has fields in the document. To accept or by email, click **Add another person** for more recipients, up to 20.
+
+If some placeholders are still empty, the dialog says how many. They stay blank in the document. When you send, DocsAutomator asks "Send anyway?" first, and **Fill in** takes you back to the values.
+
+### The email
+
+The **Email** section of the dialog sets the email for this one send:
+
+- **From**: the DocsAutomator address, or one of your connected Gmail or Outlook accounts when your plan includes it. Next to it, an optional sender name shows as the sender in the recipient's inbox. The DocsAutomator address is `sign@esign.docsautomator.co` to sign or to accept, and `docs@emails.docsautomator.co` by email.
+- **Language**: the language of the default subject and message. To sign or to accept, it is also the language of the signing page and the dates.
+- **Subject**: leave it empty for the default subject. By email, the default subject is the document name.
+- **Message**: leave it empty for the default message. Type `/` to insert placeholders and, to sign or to accept, the button that opens the document.
+
+To sign or to accept, **More email settings** has the reminders, the button color, who gets notified and the completion email. By email, the line under the message says "The PDF is attached."
+
+### Check before you send
+
+- **Preview email** shows the email as it goes out: From, To, Reply to, Subject and, by email, the attached PDF. It sends nothing.
+- **Send a test to me** sends the email to you only, never to your recipients. To sign, you sign as Signer 1, and the test ends after your signature. To accept or by email, one email goes to you. The test is free, carries a watermark and does not count toward your plan.
+
+Under **Send**, the dialog says who gets the email when you send for real, for example "Sends for real. Each signer gets an email."
+
+### After you send
+
+The document is listed under [Documents](/features/documents). In the **Automation** column, a document sent to sign shows "Sent for signature", one sent to accept shows "Sent to accept", and one sent by email shows "Sent by email to" and the recipient, for example "Sent by email to Anna Meier".
 
 ## Drafts
 
@@ -100,7 +129,8 @@ Drafts you have not sent are listed at the top of **Documents**. Click **Continu
 ## Trials and your plan
 
 - During a trial, documents carry a watermark.
-- A document you send for signature counts as one document in your plan, however many people sign it.
+- During a trial, **Send** opens a short dialog in place of the send dialog, for example "Sending to accept needs a paid plan. Your trial can send a test to yourself." Click **Send a test to me** to send the test, or **Upgrade** to choose a plan.
+- A document you send counts as one document in your plan, however many people sign or accept it. Signing and acceptance are included in every paid plan.
 
 ## Send this often?
 
@@ -114,7 +144,7 @@ If a Word file does not have a signature tag for every signer, signing stays off
 
 ## From DocsAutomator Agent, Claude or ChatGPT
 
-Ask DocsAutomator Agent, or your AI client connected through [MCP](/integrations-api/docsautomator-mcp), to get a document signed. Before anything is sent, it asks you to confirm the recipients. It gives you a link to the draft in DocsAutomator.
+Ask DocsAutomator Agent, or your AI client connected through [MCP](/integrations-api/docsautomator-mcp), to send a document to sign, to accept or by email. Before anything is sent, it asks you to confirm the recipients. When a placeholder has no value, nothing is sent and it asks you for the value. It gives you a link to the draft in DocsAutomator. [Send documents from an AI agent](/integrations-api/send-documents-from-ai-agents) has every step.
 
 - **Word and Google Docs**: the fields come from the signing tags in the document. If a signer has no signature tag, nothing is sent. You get the link to the draft, so you can add the tag with **Edit** and send from there.
 - **PDF**: the fields are placed by text printed in the document.
@@ -123,12 +153,13 @@ For MCP clients, `create_document` takes `templateId` in place of `automationId`
 
 - `templateId`: the template to send. `search` with `in: "my_templates"` lists your templates, and `in: "templates"` lists the gallery. A gallery template is a Word file, so it signs at its tags.
 - `data`: the placeholder values.
-- `recipients`: one entry per signer, for example `[{ "signer": 1, "email": "anna@acme.com", "name": "Anna Weber" }]`.
+- `closeType`: `signature` (the default), `acceptance` (Word and Google Docs) or `email` (the PDF attached, nobody signs).
+- `recipients`: one entry per signer or recipient, for example `[{ "signer": 1, "email": "anna@acme.com", "name": "Anna Weber" }]`.
 - `fields` (PDF only): where each signer signs, placed by text printed in the document: `[{ signer, type, anchor, offsetX?, offsetY? }]`. For a Word file or a Google Doc, leave `fields` out: the tags in the document are the fields. If you pass it, the call is refused with an error that says so.
   - `type`: `signature`, `initials` or `date`.
   - `anchor`: text in the document, for example `"Client signature"`. The field goes right after the first match.
   - `offsetX` and `offsetY`: points to move the field right and down.
-- `mode`: `preview`, `test` or `live`. Without a mode, the document goes out as a test.
+- `mode`: `preview`, `test` or `live`. Without a mode, the document goes out as a test. A test is free on every plan, a trial too, and every email goes only to the person testing.
 
 This example sends a PDF:
 

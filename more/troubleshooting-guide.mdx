@@ -14,8 +14,8 @@ Use your browser's search (Ctrl+F or Cmd+F) to find issues quickly, or browse by
 ## Airtable Issues
 
 <CardGroup cols={1}>
-  <Card title="Airtable: 120 Seconds Limit" icon="clock" href="/more/troubleshooting-guide/airtable-120-seconds-limit-on-automation-scripts">
-    Airtable automation script requests exceeding 120 seconds trigger execution time limit errors
+  <Card title="Airtable: Script Times Out After 30 Seconds" icon="clock" href="/more/troubleshooting-guide/airtable-120-seconds-limit-on-automation-scripts">
+    An Airtable automation script fails when a document takes longer than 30 seconds
   </Card>
   <Card title="Airtable: Attachment URL Issue" icon="paperclip" href="/more/troubleshooting-guide/airtable-attachment-url-issue-when-sending-emails">
     Error "an attachment url is disallowed" when sending generated files as attachments
@@ -72,7 +72,7 @@ Use your browser's search (Ctrl+F or Cmd+F) to find issues quickly, or browse by
 
 | Issue | Category | Solution |
 |-------|----------|----------|
-| 120 seconds limit | Airtable | Enable async mode |
+| Script times out after 30 seconds | Airtable | Use the current script, which starts the document with async and checks the job |
 | Attachment URL disallowed | Airtable | Add wait mechanism |
 | No record ID given | Airtable | Configure recId variable |
 | Polling not triggering | Google Sheets | Check automation status and Google connection |

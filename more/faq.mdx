@@ -210,7 +210,7 @@ Find answers to common questions about DocsAutomator. If your question is not li
     By default, the `POST /createDocument` endpoint runs synchronously and waits up to 5 minutes for the document to be generated. In **async mode** (send `"async": true` in the request body or `?async=true`), the API returns immediately with a `jobId` (HTTP 202) and you poll `GET /job/{jobId}` for the result.
 
     Use async mode when:
-    - Your calling platform has execution time limits (e.g., Airtable's 120-second limit)
+    - Your calling platform has time limits (for example, Airtable stops each `fetch` call in a script after 30 seconds)
     - You are generating complex or large documents
     - You want non-blocking document generation in your application
   </Accordion>

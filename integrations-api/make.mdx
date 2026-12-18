@@ -147,7 +147,7 @@ Use Make's built-in functions to format your data:
 
 ### Working with Large Documents
 
-For documents that take longer to generate, DocsAutomator processes them asynchronously. The module will wait for completion and return the URLs when ready.
+The module waits for the document and returns its links. Make stops a module after 40 seconds, so a document that takes longer makes the module fail with a timeout, although DocsAutomator still creates the document. For large documents, add the [Notify Webhook](/features/actions-after-document-generation/notify-webhook) action to your automation and receive the result in a second scenario that starts with a **Custom webhook** trigger.
 
 ## FAQs
 
